@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EDUFLIX - Platform Edukasi Interaktif</title>
+    <style>
+        :root {
+            --netflix-black: #141414;
+            --netflix-dark: #181818;
+            --netflix-red: #E50914;
+            --netflix-red-hover: #f40612;
+            --text-gray: #a3a3a3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--netflix-black);
+            color: #ffffff;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        /* Navbar ala Netflix */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 4%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9) 10%, rgba(0,0,0,0));
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            color: var(--netflix-red);
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .score-badge {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Hero Banner */
+        .hero {
+            padding: 30px 4% 20px;
+            background: radial-gradient(circle at top right, #3a0d10 0%, var(--netflix-black) 65%);
+            border-bottom: 1px solid #2a2a2a;
+        }
+
+        .hero-tag {
+            color: var(--netflix-red);
+            font-weight: bold;
+            font-size: 0.85rem;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            color: #d2d2d2;
+            max-width: 600px;
+            line-height: 1.5;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-reset {
+            background-color: var(--netflix-red);
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-reset:hover {
+            background-color: var(--netflix-red-hover);
+        }
+
+        /* Rak Kartu (Row ala Netflix) */
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin: 25px 4% 12px;
+            color: #e5e5e5;
+        }
+
+        .carousel-row {
+            display: flex;
+            gap: 14px;
+            padding: 15px 4%;
+            overflow-x: auto;
+            min-height: 155px;
+            align-items: center;
+        }
+
+        /* Kartu Materi (Draggable) */
+        .edu-card {
+            flex: 0 0 190px;
+            height: 120px;
+            background: linear-gradient(145deg, #262626, #1a1a1a);
+            border-radius: 6px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: grab;
+            user-select: none;
+            border: 1px solid #333;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+        }
+
+        .edu-card:hover {
+            transform: scale(1.08);
+            border-color: #ffffff;
+            z-index: 10;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.8);
+        }
+
+        .edu-card:active {
+            cursor: grabbing;
+            transform: scale(0.98);
+        }
+
+        .card-badge {
+            font-size: 0.65rem;
+            background-color: var(--netflix-red);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 2px;
+            width: fit-content;
+            font-weight: bold;
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: bold;
+            line-height: 1.3;
+        }
+
+        .card-sub {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+        }
+
+        /* Area Drop Zone (Kategori / Playlist) */
+        .playlists-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 10px 4%;
+        }
+
+        .drop-playlist {
+            background-color: var(--netflix-dark);
+            border: 2px dashed #404040;
+            border-radius: 8px;
+            padding: 18px;
+            min-height: 230px;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drop-playlist.drag-over {
+            border-color: var(--netflix-red);
+            background-color: #251617;
+            transform: scale(1.01);
+        }
+
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2e2e2e;
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+
+        .playlist-header h3 {
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        .playlist-tag {
+            font-size: 0.75rem;
+            color: #46d369; /* Warna hijau "98% Match" khas Netflix */
+            font-weight: bold;
+        }
+
+        /* Tampilan Kartu Setelah Masuk Kategori */
+        .edu-card.matched {
+            flex: none;
+            width: 100%;
+            height: auto;
+            flex-direction: row;
+            align-items: center;
+            padding: 10px 14px;
+            border-left: 4px solid #46d369;
+            cursor: default;
+            transform: none !important;
+        }
+
+        .edu-card.matched .card-sub {
+            display: none;
+        }
+
+        /* Notifikasi Toast ala Netflix */
+        #toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: #222;
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 6px;
+            border-left: 5px solid var(--netflix-red);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+            font-weight: bold;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">EDUFLIX</div>
+        <div class="score-badge" id="score-display">Selesai: 0 / 6</div>
+    </nav>
+
+    <!-- Hero Banner -->
+    <header class="hero">
+        <span class="hero-tag">ORIGINAL EDUKASI • EPISODE 1</span>
+        <h1>Tantangan Klasifikasi Topik</h1>
+        <p>Tarik (drag) setiap kartu tayangan di bawah ini dan masukkan ke dalam daftar putar (kategori) yang paling sesuai.</p>
+        <button class="btn-reset" onclick="location.reload()">↻ Ulangi Episode</button>
+    </header>
+
+    <!-- Rak Kartu yang Bisa Ditarik -->
+    <div class="section-title">Sedang Tren untuk Dipelajari</div>
+    <div class="carousel-row" id="card-deck">
+        <div class="edu-card" draggable="true" id="c1" data-category="sains">
+            <span class="card-badge">TOP 10</span>
+            <div class="card-title">🌌 Lubang Hitam & Gravitasi</div>
+            <div class="card-sub">Tarik ke kategori tepat</div>
+        </div>
+        <div class="edu-card" draggable="true" id="c2" data-category="sejarah">
+            <span class="card-badge">BARU</span>
+            <div class="card-title">🏛️ Kejayaan Majapahit</div>
+            <div class="card-sub">Tarik ke kategori tepat</div>
+        </div>
+        <div class="edu-card" draggable="true" id="c3" data-category="teknologi">
+            <span class="card-badge">POPULER</span>
+            <div class="card-title">🤖 Cara Kerja Kecerdasan Buatan</div>
+            <div class="card-sub">Tarik ke kategori tepat</div>
+        </div>
+        <div class="edu-card" draggable="true" id="c4" data-category="sains">
+            <span class="card-badge">DOKUMENTER</span>
+            <div class="card-title">🧬 Rahasia DNA Manusia</div>
+            <div class="card-sub">Tarik ke kategori tepat</div>
+        </div>
+        <div class="edu-card" draggable="true" id="c5" data-category="sejarah">
+            <span class="card-badge">KLASIK</span>
+            <div class="card-title">📜 Peristiwa Rengasdengklok</div>
+            <div class="card-sub">Tarik ke kategori tepat</div>
+        </div>
+        <div class="edu-card" draggable="true" id="c6" data-category="teknologi">
+            <span class="card-badge">SERIES</span>
+            <div class="card-title">🌐 Keamanan Siber & Enkripsi</div>
+            <div class="card-sub">Tarik ke kategori tepat</div>
+        </div>
+    </div>
+
+    <!-- Area Drop Zone -->
+    <div class="section-title">Daftar Putar Kategori (Drop di Sini)</div>
+    <div class="playlists-grid">
+        <div class="drop-playlist" data-accept="sains">
+            <div class="playlist-header">
+                <h3>🔬 Sains & Alam Semesta</h3>
+                <span class="playlist-tag">98% Cocok</span>
+            </div>
+        </div>
+
+        <div class="drop-playlist" data-accept="sejarah">
+            <div class="playlist-header">
+                <h3>⏳ Sejarah & Peradaban</h3>
+                <span class="playlist-tag">95% Cocok</span>
+            </div>
+        </div>
+
+        <div class="drop-playlist" data-accept="teknologi">
+            <div class="playlist-header">
+                <h3>💻 Teknologi Masa Depan</h3>
+                <span class="playlist-tag">99% Cocok</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi -->
+    <div id="toast">Pesan</div>
+
+    <script>
+        const cards = document.querySelectorAll('.edu-card');
+        const playlists = document.querySelectorAll('.drop-playlist');
+        const scoreDisplay = document.getElementById('score-display');
+        const toast = document.getElementById('toast');
+        
+        let matchedCount = 0;
+        const totalCards = cards.length;
+        let draggedCard = null;
+
+        function showToast(message, isSuccess) {
+            toast.textContent = message;
+            toast.style.borderLeftColor = isSuccess ? '#46d369' : '#E50914';
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        function handleDropLogic(card, zone) {
+            if (!card || card.classList.contains('matched')) return;
+
+            const cardCategory = card.getAttribute('data-category');
+            const zoneCategory = zone.getAttribute('data-accept');
+
+            if (cardCategory === zoneCategory) {
+                zone.appendChild(card);
+                card.classList.add('matched');
+                card.setAttribute('draggable', 'false');
+                
+                matchedCount++;
+                scoreDisplay.textContent = `Selesai: ${matchedCount} / ${totalCards}`;
+                
+                if (matchedCount === totalCards) {
+                    showToast('🎉 Luar biasa! Semua episode berhasil dikelompokkan!', true);
+                } else {
+                    showToast('✔️ Tepat sekali! Ditambahkan ke daftar putar.', true);
+                }
+            } else {
+                showToast('❌ Kategori kurang sesuai, coba daftar putar lain!', false);
+            }
+        }
+
+        // 1. Dukungan Mouse / Desktop
+        cards.forEach(card => {
+            card.addEventListener('dragstart', (e) => {
+                draggedCard = card;
+                e.dataTransfer.setData('text/plain', card.id);
+                setTimeout(() => card.style.opacity = '0.5', 0);
+            });
+
+            card.addEventListener('dragend', () => {
+                card.style.opacity = '1';
+                draggedCard = null;
+            });
+
+            // 2. Dukungan Layar Sentuh (HP / Tablet)
+            card.addEventListener('touchstart', (e) => {
+                if (card.classList.contains('matched')) return;
+                draggedCard = card;
+                card.style.opacity = '0.6';
+            }, { passive: true });
+
+            card.addEventListener('touchend', (e) => {
+                if (!draggedCard) return;
+                card.style.opacity = '1';
+                
+                const touch = e.changedTouches[0];
+                const targetElement = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = targetElement ? targetElement.closest('.drop-playlist') : null;
+
+                if (dropZone) {
+                    handleDropLogic(draggedCard, dropZone);
+                }
+                draggedCard = null;
+            });
+        });
+
+        playlists.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('drag-over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('drag-over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('drag-over');
+                const id = e.dataTransfer.getData('text/plain');
+                const card = document.getElementById(id) || draggedCard;
+                handleDropLogic(card, zone);
+            });
+        });
+    </script>
+</body>
+</html>
